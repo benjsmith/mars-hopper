@@ -17,7 +17,25 @@
   const startBtn = document.getElementById("start-btn");
 
   const BEST_KEY = "mars-hopper-best";
-  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  // A sandboxed frame without allow-same-origin throws on localStorage.
+  // Keep the best score in memory for that session so the game still runs.
+  let memoryBest = 0;
+  function readBest() {
+    try {
+      return Number(localStorage.getItem(BEST_KEY) || 0) || 0;
+    } catch (err) {
+      return memoryBest;
+    }
+  }
+  function writeBest(value) {
+    memoryBest = value;
+    try {
+      localStorage.setItem(BEST_KEY, String(value));
+    } catch (err) {
+      /* opaque origin: the in-memory score is enough for this session */
+    }
+  }
+  let best = readBest();
   bestEl.textContent = String(best);
 
   // ── palette ─────────────────────────────────────────────────────────────
@@ -862,7 +880,7 @@
 
     if (score > best) {
       best = score;
-      localStorage.setItem(BEST_KEY, String(best));
+      writeBest(best);
       bestEl.textContent = String(best);
     }
 
